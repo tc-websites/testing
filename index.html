@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bagzaar | Premium Bags & Accessories</title>
+  <meta name="description" content="Shop premium handbags, totes, crossbody & shoulder bags at Bagzaar. Free nationwide delivery across Pakistan." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #b8975a; --gold-light: #d4b483; --dark: #1a1a1a; --mid: #4a4a4a; --muted: #888;
+      --border: #e8e4de; --bg: #faf9f7; --bg2: #f4f1ec; --white: #ffffff;
+      --serif: 'Cormorant Garamond', Georgia, serif; --sans: 'Jost', sans-serif
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0 }
+    html { scroll-behavior: smooth }
+    body { font-family: var(--sans); background: var(--bg); color: var(--dark); font-size: 15px; line-height: 1.6; overflow-x: hidden }
+    img { display: block; max-width: 100% }
+    a { text-decoration: none; color: inherit; cursor: pointer }
+    .view { display: none }
+    .view.active { display: block }
+
+    /* ── UI COMPONENTS ── */
+    .announce { background: var(--dark); color: #fff; text-align: center; padding: 10px 1rem; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; font-weight: 300 }
+    nav { background: var(--white); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1000; display: flex; align-items: center; justify-content: space-between; padding: 0 5%; height: 70px }
+    .nav-logo { font-family: var(--serif); font-size: 26px; font-weight: 400; letter-spacing: 4px; text-transform: uppercase; color: var(--dark); cursor: pointer }
+    .nav-links { display: flex; gap: 2rem }
+    .nav-links a { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); font-weight: 400; transition: color .2s; cursor: pointer }
+    .nav-links a:hover, .nav-links a.active { color: var(--dark); border-bottom: 1px solid var(--gold) }
+    .nav-actions svg { width: 22px; height: 22px; stroke: var(--muted); fill: none; stroke-width: 1.5; cursor: pointer }
+    
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none }
+    .hamburger span { display: block; width: 24px; height: 1px; background: var(--dark) }
+    
+    /* ── HERO ── */
+    .hero { display: grid; grid-template-columns: 1fr 1fr; min-height: 85vh; background: var(--bg2); align-items: stretch }
+    .hero-text { display: flex; flex-direction: column; justify-content: center; padding: 4rem 10% }
+    .hero-eyebrow { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); margin-bottom: 1.5rem }
+    .hero-text h1 { font-family: var(--serif); font-size: clamp(40px, 6vw, 64px); font-weight: 300; line-height: 1.1; margin-bottom: 1.5rem; color: var(--dark) }
+    .hero-text h1 em { font-style: italic; color: var(--gold) }
+    .hero-text p { font-size: 15px; color: var(--muted); line-height: 1.8; max-width: 400px; margin-bottom: 2.5rem }
+    .btn-primary { background: var(--dark); color: var(--white); padding: 15px 35px; font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; border: none; font-family: var(--sans); cursor: pointer; transition: 0.3s }
+    .btn-primary:hover { background: var(--gold) }
+    
+    .hero-image { position: relative; overflow: hidden; background: #eee }
+    .hero-image img { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.5s ease; }
+    .hero-badge { position: absolute; bottom: 2rem; left: 2rem; background: var(--white); padding: 15px 25px; border: 1px solid var(--border) }
+    .hero-badge strong { font-family: var(--serif); font-size: 18px; font-weight: 400 }
+
+    /* ── SECTIONS ── */
+    .section-padding { padding: 5rem 5% }
+    .section-title { font-family: var(--serif); font-size: 32px; font-weight: 300; text-align: center; margin-bottom: 3rem }
+    .cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; max-width: 1200px; margin: 0 auto }
+    .cat-card { position: relative; aspect-ratio: 3/4; overflow: hidden; border: 1px solid var(--border); cursor: pointer }
+    .cat-card img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s }
+    .cat-card:hover img { transform: scale(1.05) }
+    .cat-overlay { position: absolute; bottom: 0; left: 0; width: 100%; padding: 2rem 1.5rem; background: linear-gradient(transparent, rgba(0,0,0,0.6)) }
+    .cat-name { color: #fff; font-size: 11px; letter-spacing: 2px; text-transform: uppercase }
+
+    /* ── PRODUCTS ── */
+    .filter-bar { background: var(--white); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 1rem 5%; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 70px; z-index: 100 }
+    .ftab { padding: 8px 20px; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; border: 1px solid var(--border); background: none; color: var(--muted); cursor: pointer; margin-right: 8px }
+    .ftab.active { background: var(--dark); color: #fff; border-color: var(--dark) }
+    
+    .prod-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px; max-width: 1200px; margin: 0 auto }
+    .prod-card { background: var(--white); border: 1px solid var(--border); transition: 0.3s; cursor: pointer }
+    .prod-card:hover { transform: translateY(-5px); border-color: var(--gold-light) }
+    .prod-img-wrap { aspect-ratio: 3/4; overflow: hidden; position: relative; background: #f0f0f0 }
+    .prod-img-wrap img { width: 100%; height: 100%; object-fit: cover }
+    .sale-badge { position: absolute; top: 12px; left: 12px; background: var(--dark); color: #fff; font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; padding: 4px 9px }
+    .campaign-tag { position: absolute; top: 12px; right: 12px; font-size: 9px; padding: 4px 10px; text-transform: uppercase; color: #fff; font-weight: 500; }
+    .prod-info { padding: 1.5rem }
+    .prod-brand { font-size: 10px; color: var(--gold); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 5px }
+    .prod-name { font-family: var(--serif); font-size: 16px; margin-bottom: 10px }
+    .prod-prices { display: flex; align-items: baseline; gap: 8px }
+    .prod-sale { font-weight: 500; font-size: 15px }
+    .prod-orig { color: var(--muted); text-decoration: line-through; font-size: 13px }
+
+    /* ── WHATSAPP ── */
+    .wa-float { position: fixed; bottom: 28px; right: 28px; z-index: 999; background: #25D366; color: #fff; border-radius: 50px; display: flex; align-items: center; gap: 8px; padding: 13px 20px; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; text-decoration: none; transition: all .25s }
+    .wa-float:hover { background: #20b35a; }
+    .wa-float svg { width: 18px; height: 18px; fill: #fff; }
+
+    /* ── NEWSLETTER ── */
+    #nl-section { padding: 5rem 5%; text-align: center; background: var(--dark); color: #fff; }
+    #nl-section h3 { font-family: var(--serif); font-size: 32px; font-weight: 300; margin-bottom: 1rem; }
+    #nl-section p { color: rgba(255,255,255,0.5); font-size: 14px; margin-bottom: 2rem; }
+    .nl-form { max-width: 400px; margin: 0 auto; display: flex; }
+    .nl-form input { flex: 1; padding: 12px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: #fff; }
+    .nl-form button { background: var(--gold); color: #fff; border: none; padding: 0 24px; text-transform: uppercase; letter-spacing: 1px; font-size: 11px; }
+
+    /* ── PRODUCT DETAIL ── */
+    .pd-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 0; max-width: 1100px; margin: 3rem auto; background: var(--white); border: 1px solid var(--border) }
+    .pd-info { padding: 4rem }
+    .pd-title { font-family: var(--serif); font-size: 40px; font-weight: 300; margin-bottom: 1rem }
+    .pd-price { font-size: 28px; font-weight: 500; margin-bottom: 2rem }
+    .pd-btn { width: 100%; background: var(--dark); color: #fff; padding: 18px; text-transform: uppercase; letter-spacing: 2px; border: none; cursor: pointer }
+
+    @media (max-width: 768px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-image { height: 350px; }
+      .cat-grid, .prod-grid { grid-template-columns: repeat(2, 1fr); gap: 10px }
+      .pd-layout { grid-template-columns: 1fr }
+      .pd-info { padding: 2rem 1.5rem }
+      nav { padding: 0 1.5rem; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="announce-bar" class="announce">Free delivery nationwide Pakistan</div>
+
+  <nav>
+    <div class="nav-logo" onclick="showHome()">Bagzaar</div>
+    <div class="nav-links">
+      <a onclick="showHome()" class="active">Home</a>
+      <a onclick="scrollToSec('explore')">Collection</a>
+      <a onclick="scrollToSec('categories')">Categories</a>
+    </div>
+    <div class="nav-actions">
+      <button class="hamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <div id="view-home" class="view active">
+    <section class="hero">
+      <div class="hero-text">
+        <div class="hero-eyebrow">Luxury Selection</div>
+        <h1 id="hero-h1">Effortless<br><em>style,</em> perfectly<br>delivered</h1>
+        <p id="hero-p">Premium handbags curated for elegance. Discover the finest collection with free nationwide delivery.</p>
+        <div><button class="btn-primary" onclick="scrollToSec('explore')">Explore Now</button></div>
+      </div>
+      <div class="hero-image">
+        <img id="hero-main-img" src="" alt="Hero"/>
+        <div class="hero-badge"><p style="font-size: 9px; text-transform: uppercase; letter-spacing: 1px;">Official</p><strong>Pakistan Store</strong></div>
+      </div>
+    </section>
+
+    <div class="section-padding" id="categories">
+      <h2 class="section-title">Shop by Category</h2>
+      <div class="cat-grid" id="cat-grid"></div>
+    </div>
+
+    <div class="filter-bar" id="explore">
+      <div id="cat-filters"></div>
+      <div id="prod-count" style="font-size:11px; color:var(--muted)"></div>
+    </div>
+
+    <div class="section-padding">
+      <div class="prod-grid" id="prod-grid"></div>
+    </div>
+
+    <section id="nl-section">
+      <h3>Join the Club</h3>
+      <p>Subscribe to receive updates, access to exclusive deals, and more.</p>
+      <div class="nl-form">
+        <input type="email" placeholder="email@example.com" />
+        <button>Join</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="view-product" class="view">
+    <button style="padding:1.5rem;border:none;background:none;cursor:pointer;font-size:11px;letter-spacing:2px;color:var(--muted)" onclick="showHome()">← BACK TO COLLECTION</button>
+    <div class="pd-layout">
+      <div class="pd-gallery"><img id="pd-img" src="" alt="Product"/></div>
+      <div class="pd-info">
+        <div id="pd-brand" style="font-size:10px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px"></div>
+        <h1 class="pd-title" id="pd-name"></h1>
+        <div class="pd-price" id="pd-price"></div>
+        <div id="pd-orig-box" style="margin-bottom:1rem"><span id="pd-orig-price" style="text-decoration:line-through; color:var(--muted)"></span></div>
+        <p id="pd-desc" style="color:var(--muted);margin-bottom:2.5rem;font-weight:300;line-height:1.8"></p>
+        <button class="pd-btn" onclick="buyWA()">Order on WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <a id="wa-btn" class="wa-float" target="_blank" href="#">
+    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    <span>WhatsApp Support</span>
+  </a>
+
+  <script>
+    /* STOREFRONT LOGIC */
+    const INITIAL_PRODUCTS = [
+      { id: 1, brand: 'Channel', name: 'Pearl flap bag — Black', sale: 22999, orig: 29999, cat: 'channel', type: 'shoulder', status: 'active', desc: 'An iconic structured flap bag featuring lustrous pearl embellishments on the chain strap. Crafted in premium quilted leather with a secure turn-lock closure.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsApp_Image_2026-04-01_at_12.59.34_AM.jpg?v=1775079943&width=800'] },
+      { id: 2, brand: 'Channel', name: 'Pearl flap bag — Golden', sale: 22999, orig: 29999, cat: 'channel', type: 'shoulder', status: 'active', desc: 'The golden variant of the iconic Channel pearl flap bag. Features luminous gold-toned hardware and a pearl-embellished chain strap.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsApp_Image_2026-04-01_at_12.59.35_AM.jpg?v=1775079949&width=800'] },
+      { id: 3, brand: 'Christian Dior', name: 'Lady Dior bag', sale: 14000, orig: 18000, cat: 'dior', type: 'shoulder', status: 'active', desc: 'A timeless piece from Christian Dior featuring signature cannage stitching and iconic Dior charms.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsAppImage2026-03-27at1.52.52AM.jpg?v=1775060420&width=800'] },
+      { id: 4, brand: 'Dior', name: 'Gift box set — Black', sale: 24999, orig: 32999, cat: 'dior', type: 'gift', status: 'active', desc: 'An exquisite Dior gift box set in classic black. Beautifully presented and perfect for gifting.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsAppImage2026-04-02at12.26.23AM.jpg?v=1775080373&width=800'] },
+      { id: 5, brand: 'Coach', name: 'Canvas North 32 — Brown', sale: 17999, orig: 21999, cat: 'coach', type: 'tote', status: 'active', desc: 'The Coach North 32 tote in signature canvas and brown leather trim. Spacious and versatile with iconic Coach hardware.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsApp_Image_2026-03-27_at_4.24.46_AM.jpg?v=1775063289&width=800'] },
+      { id: 6, brand: 'Coach', name: 'Canvas North 32 — Camel', sale: 16999, orig: 20999, cat: 'coach', type: 'tote', status: 'active', desc: 'Coach North 32 in warm camel-toned canvas with matching leather trim.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsAppImage2026-03-27at4.24.45AM.jpg?v=1775063774&width=800'] },
+      { id: 7, brand: 'Coach', name: 'Leather North 32 — Black', sale: 15999, orig: 19999, cat: 'coach', type: 'tote', status: 'active', desc: 'The Coach Leather North 32 in sleek black full-grain leather. A structured tote with polished silhouette.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsAppImage2026-03-27at4.24.44AM.jpg?v=1775063011&width=800'] },
+      { id: 8, brand: 'Coach', name: 'Leather North 32 — Brown', sale: 15999, orig: 19999, cat: 'coach', type: 'tote', status: 'active', desc: 'Coach Leather North 32 in rich warm brown full-grain leather with signature brass hardware.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsApp_Image_2026-03-27_at_4.24.47_AM.jpg?v=1775063195&width=800'] },
+      { id: 9, brand: 'Coach', name: 'Mollie — Beige', sale: 15800, orig: 20000, cat: 'coach', type: 'shoulder', status: 'active', desc: 'The Coach Mollie bucket bag in soft beige leather with drawstring closure and removable crossbody strap.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsAppImage2026-03-27at4.20.52AM.jpg?v=1775061950&width=800'] },
+      { id: 10, brand: 'Coach', name: 'Mollie — Black', sale: 14099, orig: 17999, cat: 'coach', type: 'shoulder', status: 'active', desc: 'Coach Mollie in classic black leather. Sleek modern bucket silhouette with drawstring closure.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsAppImage2026-03-27at4.13.24AM.jpg?v=1775062251&width=800'] },
+      { id: 11, brand: 'Coach', name: 'Mollie Canvas — Brown', sale: 16000, orig: 20000, cat: 'coach', type: 'tote', status: 'active', desc: 'The Coach Mollie in signature canvas with brown leather trim featuring the iconic Coach jacquard pattern.', imgs: ['https://bagzaar.shop/cdn/shop/files/Coach_tote_bag1.jpg?v=1775061149&width=800'] },
+      { id: 12, brand: 'Coach', name: 'Mollie Canvas — Pink', sale: 14999, orig: 18000, cat: 'coach', type: 'tote', status: 'active', desc: 'Coach Mollie in charming pink canvas with leather accents. A playful feminine take on the classic Coach pattern.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsAppImage2026-03-27at4.20.58AM.jpg?v=1775061548&width=800'] },
+      { id: 13, brand: 'Coach', name: 'Mollie Canvas — White', sale: 16000, orig: 20000, cat: 'coach', type: 'tote', status: 'active', desc: 'Coach Mollie in crisp white canvas with leather trim. A fresh clean look with removable strap.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsApp_Image_2026-03-27_at_4.20.54_AM_1.jpg?v=1775061281&width=800'] },
+      { id: 14, brand: 'Coach', name: 'Mollie Leather', sale: 13999, orig: 17000, cat: 'coach', type: 'shoulder', status: 'active', desc: 'The Coach Mollie in smooth pebble leather. Refined bucket silhouette with drawstring closure.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsAppImage2026-03-27at4.20.51AM.jpg?v=1775062096&width=800'] },
+      { id: 15, brand: 'Coach', name: 'Tabb 26 — Tan', sale: 14999, orig: 22999, cat: 'coach', type: 'crossbody', status: 'active', desc: 'The Coach Tabb 26 crossbody in warm tan leather with flap-over design and secure magnetic snap closure.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsAppImage2026-03-27at4.20.37AM.jpg?v=1775064179&width=800'] },
+      { id: 16, brand: 'Coach', name: 'Tabb 26 — Black', sale: 14999, orig: 22999, cat: 'coach', type: 'crossbody', status: 'active', desc: 'Coach Tabb 26 in sleek black leather. Compact structured crossbody with flap-over closure.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsApp_Image_2026-03-27_at_4.20.28_AM.jpg?v=1775064374&width=800'] },
+      { id: 17, brand: 'Coach', name: 'Tabb 26 — Brown', sale: 14999, orig: 22999, cat: 'coach', type: 'crossbody', status: 'active', desc: 'The Coach Tabb 26 crossbody in rich brown leather. Compact bag with flap closure and adjustable strap.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsAppImage2026-03-27at4.20.23AM.jpg?v=1775064514&width=800'] },
+      { id: 18, brand: 'Coach', name: 'Bucket — Floral', sale: 8499, orig: 12000, cat: 'coach', type: 'bucket', status: 'active', desc: 'A whimsical Coach bucket bag featuring a delicate floral print with drawstring closure.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsApp_Image_2026-03-27_at_1.53.35_AM.jpg?v=1774995750&width=800'] },
+      { id: 19, brand: 'Coach', name: 'Bucket — Kisses', sale: 8499, orig: 12000, cat: 'coach', type: 'bucket', status: 'active', desc: 'The Coach Kisses bucket bag with iconic XOXO print. Drawstring closure with removable crossbody strap.', imgs: ['https://bagzaar.shop/cdn/shop/files/COACHBUCKETBAG.jpg?v=1774994521&width=800'] },
+      { id: 20, brand: 'Coach', name: 'Zipper card case — Black', sale: 7999, orig: 12999, cat: 'coach', type: 'cardcase', status: 'active', desc: 'Coach quilted nappa leather zip card case in classic black with multiple card slots.', imgs: ['https://bagzaar.shop/cdn/shop/files/Coach_Black_Quilted_Nappa_Leather_Zip_Card_Case_Wallet.jpg?v=1775096615&width=800'] },
+      { id: 21, brand: 'Coach', name: 'Zipper card case — Brown', sale: 7999, orig: 12999, cat: 'coach', type: 'cardcase', status: 'active', desc: 'Coach zip card case in warm brown leather with zip-around closure and multiple card slots.', imgs: ['https://bagzaar.shop/cdn/shop/files/65399705-240E-4AFC-8A2A-3EF0FC71B494.jpg?v=1775415613&width=800'] },
+      { id: 22, brand: 'Coach', name: 'Zipper card case — Brown canvas', sale: 6999, orig: 12999, cat: 'coach', type: 'cardcase', status: 'active', desc: 'Coach zip card case in classic signature canvas with brown leather trim.', imgs: ['https://bagzaar.shop/cdn/shop/files/2180AB52-8753-4259-9BEF-562C0C83C51A.jpg?v=1775246824&width=800'] },
+      { id: 23, brand: 'Coach', name: 'Zipper card case — Cherry', sale: 7999, orig: 12999, cat: 'coach', type: 'cardcase', status: 'active', desc: 'Coach zip card case in vibrant cherry red with zip-around closure and gold hardware.', imgs: ['https://bagzaar.shop/cdn/shop/files/ChatGPTImageApr2_2026_08_06_20AM.png?v=1775099213&width=800'] },
+      { id: 24, brand: 'Coach', name: 'Zipper card case — Green', sale: 7999, orig: 12999, cat: 'coach', type: 'cardcase', status: 'active', desc: 'Coach zip card case in fresh emerald green leather with compact functional design.', imgs: ['https://bagzaar.shop/cdn/shop/files/B8F90F3C-76FC-47BA-8C15-C74B58528A2F.jpg?v=1775246579&width=800'] },
+      { id: 25, brand: 'Coach', name: 'Zipper card case — Pink', sale: 7999, orig: 12999, cat: 'coach', type: 'cardcase', status: 'active', desc: 'Coach zip card case in soft blush pink leather with delicate gold hardware.', imgs: ['https://bagzaar.shop/cdn/shop/files/F65973B9-04A8-4348-B6D7-8DD808FC08CD.jpg?v=1775247195&width=800'] },
+      { id: 26, brand: 'Gucci', name: 'Marmont super mini — Red', sale: 8499, orig: 12999, cat: 'gucci', type: 'crossbody', status: 'active', desc: 'The iconic Gucci Marmont super mini bag in bold red with signature GG logo hardware.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsAppImage2026-03-27at1.52.53AM.jpg?v=1775060420&width=800'] },
+      { id: 27, brand: 'Goyard', name: 'Tote bag — Black large with pouch', sale: 11000, orig: 22000, cat: 'goyard', type: 'tote', status: 'active', desc: 'The iconic Goyard open tote in classic black Goyardine canvas with matching interior pouch.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsApp_Image_2026-03-27_at_1.53.47_AM.jpg?v=1775081194&width=800'] },
+      { id: 28, brand: 'JW Pei', name: 'Hana faux suede — Brown', sale: 21999, orig: 31999, cat: 'other', type: 'tote', status: 'active', desc: 'The JW Pei Hana bag in luxurious faux suede brown with structured silhouette and removable pouch.', imgs: ['https://bagzaar.shop/cdn/shop/files/JW_PEI_Nova_Shoulder_-_Olive_Green.jpg?v=1776559075&width=800'] },
+      { id: 29, brand: 'Zara', name: 'Potli bag', sale: 11000, orig: 20000, cat: 'other', type: 'shoulder', status: 'active', desc: 'A beautifully crafted Zara potli bag with intricate embellishment detail. Traditional drawstring style reimagined.', imgs: ['https://bagzaar.shop/cdn/shop/files/documenting_one_of_my_fav_outfit_for_this_summer.jpg?v=1776634406&width=800'] },
+    ];
+    
+    function getData(key, def) { try { const v = localStorage.getItem('bz_' + key); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
+    
+    let products = getData('products', INITIAL_PRODUCTS);
+    let settings = getData('settings', { announce: 'Free delivery nationwide Pakistan', wa: '923001234567', storeName: 'Bagzaar', tagline: 'Bags crafted for effortless elegance', showBadges: true, showWa: true, showNl: true, autoHero: true, autoInterval: '86400000' });
+    let campaigns = getData('campaigns', []);
+    let filt = 'all';
+
+    function d(p) { return p.orig > 0 ? Math.round((p.orig - p.sale) / p.orig * 100) : 0; }
+
+    function getCampaignTag(p) {
+      const activeCamps = campaigns.filter(c => c.status === 'active');
+      for (const c of activeCamps) {
+        if (c.scope === 'all' || c.scope.toLowerCase() === p.cat.toLowerCase()) return c;
+      }
+      return null;
+    }
+
+    function renderStore() {
+      const cats = [...new Set(products.map(p => p.cat))];
+      document.getElementById('cat-grid').innerHTML = cats.slice(0, 8).map(c => {
+        const p = products.find(x => x.cat === c);
+        return `<div class="cat-card" onclick="filterBy('${c}')">
+          <img src="${p ? p.imgs[0] : ''}" alt="${c}"/>
+          <div class="cat-overlay"><div class="cat-name">${c} <span style="margin-left:5px">→</span></div></div>
+        </div>`;
+      }).join('');
+
+      document.getElementById('cat-filters').innerHTML = `<button class="ftab ${filt === 'all' ? 'active' : ''}" onclick="filterBy('all')">All</button>` + 
+        cats.map(c => `<button class="ftab ${filt === c ? 'active' : ''}" onclick="filterBy('${c}')">${c}</button>`).join('');
+
+      let list = products.filter(p => p.status === 'active');
+      if (filt !== 'all') list = list.filter(p => p.cat === filt);
+      document.getElementById('prod-count').textContent = list.length + ' products';
+
+      document.getElementById('prod-grid').innerHTML = list.map(p => {
+        const camp = getCampaignTag(p);
+        let price = p.sale;
+        let discLabel = '';
+        let discPct = d(p);
+        
+        if (camp && camp.discount > 0) {
+          discPct = camp.discount;
+          price = Math.round(p.orig * (1 - discPct / 100));
+          discLabel = `<div class="campaign-tag" style="background:${camp.color}">${camp.tag}</div>`;
+        }
+        
+        const badge = (settings.showBadges !== false && discPct > 0) ? `<div class="sale-badge">−${discPct}%</div>` : '';
+
+        return `<div class="prod-card" onclick="showProd(${p.id})">
+          <div class="prod-img-wrap"><img src="${p.imgs[0]}" alt="${p.name}"/>${badge}${discLabel}</div>
+          <div class="prod-info">
+            <div class="prod-brand">${p.brand}</div>
+            <div class="prod-name">${p.name}</div>
+            <div class="prod-prices">
+              <span class="prod-sale">Rs. ${price.toLocaleString()}</span>
+              <span class="prod-orig">Rs. ${p.orig.toLocaleString()}</span>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function applySettings() {
+      const s = settings;
+      if (document.getElementById('announce-bar')) document.getElementById('announce-bar').textContent = s.announce;
+      if (document.getElementById('wa-btn')) document.getElementById('wa-btn').style.display = s.showWa === false ? 'none' : 'flex';
+      if (document.getElementById('nl-section')) document.getElementById('nl-section').style.display = s.showNl === false ? 'none' : 'block';
+      if (document.getElementById('hero-main-img')) {
+        if (s.autoHero) {
+          const activeP = products.filter(p => p.status === 'active');
+          if (activeP.length) {
+            const interval = parseInt(s.autoInterval || '86400000');
+            const seed = Math.floor(Date.now() / interval);
+            const p = activeP[seed % activeP.length];
+            document.getElementById('hero-main-img').src = p.imgs[0];
+          }
+        } else if (s.heroProdId) {
+          const p = products.find(x => x.id == s.heroProdId);
+          if (p) document.getElementById('hero-main-img').src = p.imgs[0];
+        }
+      }
+      if (document.getElementById('hero-h1') && s.tagline) {
+          const parts = s.tagline.split(' for ');
+          document.getElementById('hero-h1').innerHTML = parts.length > 1 ? parts[0] + ' for<br><em>' + parts[1] + '</em>' : s.tagline;
+      }
+    }
+
+    function showProd(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      const camp = getCampaignTag(p);
+      let price = p.sale;
+      if (camp && camp.discount > 0) price = Math.round(p.orig * (1 - camp.discount / 100));
+
+      document.getElementById('pd-brand').textContent = p.brand;
+      document.getElementById('pd-name').textContent = p.name;
+      document.getElementById('pd-price').textContent = 'Rs. ' + price.toLocaleString();
+      document.getElementById('pd-orig-price').textContent = 'Rs. ' + p.orig.toLocaleString();
+      document.getElementById('pd-desc').textContent = p.desc || 'Premium luxury handbag crafted with attention to detail.';
+      document.getElementById('pd-img').src = p.imgs[0];
+      
+      window.currentId = id;
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-product').classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    function showHome() { document.querySelectorAll('.view').forEach(v => v.classList.remove('active')); document.getElementById('view-home').classList.add('active'); }
+    function filterBy(c) { filt = c; renderStore(); }
+    function scrollToSec(id) { const el = document.getElementById(id); if (el) window.scrollTo({ top: el.offsetTop - 70, behavior: 'smooth' }); }
+    function buyWA() { const p = products.find(x => x.id === window.currentId); window.open(`https://wa.me/${settings.wa}?text=Hi Bagzaar! I am interested in ${p.brand} ${p.name}`); }
+    function toggleMobileMenu() { 
+        document.getElementById('mobile-menu').classList.toggle('active');
+        document.getElementById('menu-overlay').classList.toggle('active');
+    }
+
+    /* REDIRECT OLD #ADMIN */
+    if (window.location.hash === '#admin') window.location.href = 'admin.html';
+
+    applySettings();
+    renderStore();
+    document.getElementById('wa-btn').href = `https://wa.me/${settings.wa}`;
+  </script>
+</body>
+</html>

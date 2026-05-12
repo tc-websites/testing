@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bagzaar Admin | Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #b8975a; --gold-light: #d4b483; --dark: #1a1a1a; --mid: #4a4a4a; --muted: #888;
+      --border: #e8e4de; --bg: #faf9f7; --bg2: #f4f1ec; --white: #ffffff;
+      --serif: 'Cormorant Garamond', Georgia, serif; --sans: 'Jost', sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--sans); background: #f0ede8; color: var(--dark); font-size: 14px; }
+    button { cursor: pointer; font-family: var(--sans); transition: .2s; }
+    input, select, textarea { font-family: var(--sans); outline: none; border: 1px solid var(--border); padding: 10px; }
+
+    /* Login View */
+    #view-admin-login { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg2); position: fixed; inset: 0; z-index: 9999; }
+    .login-box { background: var(--white); border: 1px solid var(--border); padding: 3rem; width: 100%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+    .login-box h2 { font-family: var(--serif); font-size: 32px; font-weight: 300; margin-bottom: 0.5rem; }
+    .login-box p { font-size: 12px; color: var(--muted); margin-bottom: 2rem; }
+    .fg { margin-bottom: 1.2rem; }
+    .fg label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--mid); display: block; margin-bottom: 6px; }
+    .fg input { width: 100%; padding: 12px; border: 1px solid var(--border); background: var(--bg); }
+    .btn-admin { background: var(--dark); color: #fff; border: none; padding: 12px; width: 100%; text-transform: uppercase; letter-spacing: 2px; font-size: 11px; }
+    .btn-admin:hover { background: var(--gold); }
+    .login-err { font-size: 12px; color: #c0392b; margin-top: 10px; display: none; }
+
+    /* Admin Layout */
+    #view-admin { display: none; min-height: 100vh; }
+    .admin-topbar { background: var(--dark); color: #fff; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; position: sticky; top: 0; z-index: 1000; }
+    .admin-topbar-brand { font-family: var(--serif); font-size: 20px; letter-spacing: 4px; }
+    .admin-topbar-right { display: flex; align-items: center; gap: 1.5rem; font-size: 11px; }
+    .admin-topbar-right button { background: transparent; border: 1px solid rgba(255,255,255,0.3); color: #fff; padding: 6px 16px; font-size: 10px; text-transform: uppercase; }
+    .admin-topbar-right button.btn-gold { background: var(--gold); border: none; }
+
+    .admin-layout { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 56px); }
+    .admin-sidebar { background: var(--white); border-right: 1px solid var(--border); padding: 1.5rem 0; }
+    .admin-sidebar-section { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); padding: 1rem 1.5rem 0.5rem; font-weight: 500; }
+    .admin-nav-item { display: flex; align-items: center; gap: 10px; padding: 12px 1.5rem; color: var(--mid); border-left: 3px solid transparent; cursor: pointer; }
+    .admin-nav-item:hover { background: var(--bg); color: var(--dark); }
+    .admin-nav-item.active { background: var(--bg2); color: var(--dark); border-left-color: var(--gold); font-weight: 500; }
+    .admin-nav-item svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+
+    .admin-main { padding: 2.5rem; }
+    .admin-tab { display: none; }
+    .admin-tab.active { display: block; }
+    .admin-page-title { font-family: var(--serif); font-size: 28px; font-weight: 300; margin-bottom: 0.5rem; }
+    .admin-page-sub { font-size: 12px; color: var(--muted); margin-bottom: 2rem; }
+
+    /* Stats */
+    .admin-stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 2rem; }
+    .admin-stat { background: var(--white); border: 1px solid var(--border); padding: 1.5rem; }
+    .admin-stat-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .admin-stat-val { font-family: var(--serif); font-size: 32px; font-weight: 300; color: var(--dark); }
+
+    /* Tables */
+    .admin-table-wrap { background: var(--white); border: 1px solid var(--border); overflow: hidden; margin-top: 1rem; }
+    .admin-table-head { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; background: var(--bg); padding: 12px 1.5rem; font-size: 10px; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); }
+    td { padding: 14px 1.5rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    td img { width: 40px; height: 40px; object-fit: cover; border-radius: 2px; border: 1px solid var(--border); }
+    .btn-sm { font-size: 9px; padding: 5px 12px; border: 1px solid var(--border); background: #fff; color: var(--mid); text-transform: uppercase; }
+
+    /* Modals */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: #fff; width: 100%; max-width: 700px; max-height: 90vh; overflow-y: auto; position: relative; }
+    .modal-head { padding: 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .modal-body { padding: 1.5rem; }
+    .modal-foot { padding: 1.5rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+    .admin-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .admin-fg-full { grid-column: 1 / -1; }
+    .admin-fg label { display: block; font-size: 10px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+
+    /* Settings & Toggles */
+    .settings-section { background: var(--white); border: 1px solid var(--border); padding: 1.5rem; margin-bottom: 1.5rem; }
+    .settings-section h3 { font-size: 14px; font-weight: 500; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .settings-row { display: flex; align-items: center; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid var(--border); }
+    .settings-row:last-child { border-bottom: none; }
+    .toggle { position: relative; width: 44px; height: 24px; cursor: pointer; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider { position: absolute; inset: 0; background: #ddd; border-radius: 24px; transition: .3s; }
+    .toggle-slider::before { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .3s; }
+    .toggle input:checked + .toggle-slider { background: var(--gold); }
+    .toggle input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+    /* Campaigns */
+    .camp-card { background: #fff; border: 1px solid var(--border); padding: 1.2rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    #toast { position: fixed; bottom: 30px; right: 30px; background: var(--dark); color: #fff; padding: 12px 24px; font-size: 12px; z-index: 3000; opacity: 0; transition: .3s; transform: translateY(10px); pointer-events: none; }
+    #toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div id="view-admin-login">
+    <div class="login-box">
+      <h2>Admin Login</h2>
+      <p>Bagzaar management panel</p>
+      <div class="fg"><label>Username</label><input type="text" id="login-user" placeholder="admin" value="admin" /></div>
+      <div class="fg"><label>Password</label><input type="password" id="login-pass" placeholder="••••••••" value="bagzaar2026" /></div>
+      <div class="login-err" id="login-err">Incorrect username or password.</div>
+      <button class="btn-admin" style="margin-top:1rem" onclick="doLogin()">Sign in</button>
+      <div style="text-align:center; font-size:11px; color:var(--muted); margin-top:1.5rem; cursor:pointer" onclick="window.location.href='index.html'">← Back to website</div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="view-admin">
+    <div class="admin-topbar">
+      <div class="admin-topbar-brand">Bagzaar Admin</div>
+      <div class="admin-topbar-right">
+        <span id="admin-greeting">Welcome, admin</span>
+        <button class="btn-gold" onclick="window.location.href='index.html'">View site</button>
+        <button onclick="adminLogout()">Sign out</button>
+      </div>
+    </div>
+    <div class="admin-layout">
+      <div class="admin-sidebar">
+        <div class="admin-sidebar-section">Main</div>
+        <div class="admin-nav-item active" onclick="showAdminTab('dashboard',this)">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg> Dashboard
+        </div>
+        <div class="admin-nav-item" onclick="showAdminTab('products',this)">
+          <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg> Products
+        </div>
+        <div class="admin-nav-item" onclick="showAdminTab('campaigns',this)">
+          <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Campaigns
+        </div>
+        <div class="admin-sidebar-section">Config</div>
+        <div class="admin-nav-item" onclick="showAdminTab('settings',this)">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg> Settings
+        </div>
+        <div class="admin-nav-item" onclick="showAdminTab('account',this)">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Account
+        </div>
+      </div>
+
+      <div class="admin-main">
+        <!-- TABS CONTENT -->
+        <div class="admin-tab active" id="tab-dashboard">
+          <div class="admin-page-title">Dashboard</div>
+          <div class="admin-page-sub">Overview of your Bagzaar store</div>
+          <div class="admin-stat-grid">
+            <div class="admin-stat"><div class="admin-stat-label">Total products</div><div class="admin-stat-val" id="stat-total">0</div></div>
+            <div class="admin-stat"><div class="admin-stat-label">Active products</div><div class="admin-stat-val" id="stat-active">0</div></div>
+            <div class="admin-stat"><div class="admin-stat-label">Campaigns</div><div class="admin-stat-val" id="stat-camps">0</div></div>
+            <div class="admin-stat"><div class="admin-stat-label">Avg. discount</div><div class="admin-stat-val" id="stat-disc">0%</div></div>
+          </div>
+          <div class="admin-table-wrap">
+            <div class="admin-table-head"><h3>Recent products</h3><button class="btn-admin" style="width:auto; padding:8px 16px" onclick="showAdminTab('products')">Manage all</button></div>
+            <table><thead><tr><th>Image</th><th>Name</th><th>Brand</th><th>Sale Price</th><th>Discount</th></tr></thead><tbody id="dash-recent"></tbody></table>
+          </div>
+        </div>
+
+        <div class="admin-tab" id="tab-products">
+          <div class="admin-page-title">Products</div>
+          <div class="admin-page-sub">Add, edit and manage your product catalogue</div>
+          <div class="admin-table-wrap">
+            <div class="admin-table-head"><h3 id="prod-table-count">All products</h3><button class="btn-admin" style="width:auto; padding:8px 16px" onclick="openProductModal()">+ Add product</button></div>
+            <table><thead><tr><th>Image</th><th>Name</th><th>Brand</th><th>Category</th><th>Sale</th><th>Orig</th><th>Actions</th></tr></thead><tbody id="admin-prod-table"></tbody></table>
+          </div>
+        </div>
+
+        <div class="admin-tab" id="tab-campaigns">
+          <div class="admin-page-title">Campaigns</div>
+          <div class="admin-page-sub">Manage announcement banners and promotions</div>
+          <div style="display:flex; justify-content:flex-end; margin-bottom:1rem"><button class="btn-admin" style="width:auto; padding:8px 16px" onclick="openCampModal()">+ New campaign</button></div>
+          <div id="camp-list"></div>
+          <div class="settings-section" style="margin-top:2rem">
+            <h3>Announcement bar</h3>
+            <div class="admin-fg admin-fg-full"><label>Text shown at the very top of the site</label><input type="text" id="announce-text" /></div>
+            <button class="btn-admin" style="width:auto; padding:8px 16px; margin-top:1rem" onclick="saveAnnounce()">Save announcement</button>
+          </div>
+        </div>
+
+        <div class="admin-tab" id="tab-settings">
+          <div class="admin-page-title">Settings</div>
+          <div class="admin-page-sub">Configure your store</div>
+          
+          <div class="settings-section">
+            <h3>Store information</h3>
+            <div class="admin-form-grid">
+              <div class="admin-fg"><label>STORE NAME</label><input type="text" id="set-storename" /></div>
+              <div class="admin-fg"><label>WHATSAPP NUMBER</label><input type="text" id="set-wa" placeholder="923001234567" /></div>
+              <div class="admin-fg"><label>EMAIL</label><input type="text" id="set-email" /></div>
+              <div class="admin-fg"><label>INSTAGRAM HANDLE</label><input type="text" id="set-ig" /></div>
+              <div class="admin-fg admin-fg-full"><label>HERO TAGLINE</label><input type="text" id="set-tagline" /></div>
+            </div>
+
+            <div style="margin-top:2rem">
+              <h3>Hero automation</h3>
+              <div class="admin-fg admin-fg-full" style="margin-bottom:1.5rem"><label>HERO FEATURED PRODUCT (HOME VISUAL)</label><select id="set-hero-prod"></select></div>
+              
+              <div class="settings-row">
+                <div><div class="settings-row-label">Auto-rotate Hero</div><div class="settings-row-sub">Automatically change hero image from your catalog</div></div>
+                <label class="toggle"><input type="checkbox" id="set-auto-hero" /><span class="toggle-slider"></span></label>
+              </div>
+              <div class="settings-row">
+                <div><div class="settings-row-label">Rotation Interval</div><div class="settings-row-sub">Frequency of the automatic change</div></div>
+                <select id="set-auto-interval" style="width:140px"><option value="3600000">Every hour</option><option value="14400000">Every 4 hours</option><option value="86400000">Every day</option><option value="604800000">Every week</option></select>
+              </div>
+            </div>
+            <button class="btn-admin" style="width:auto; padding:10px 24px; margin-top:1rem" onclick="saveAllSettings()">SAVE SETTINGS</button>
+          </div>
+
+          <div class="settings-section">
+            <h3>Display options</h3>
+            <div class="settings-row"><div><div class="settings-row-label">Show sale badges</div><div class="settings-row-sub">Show discount % on product cards</div></div><label class="toggle"><input type="checkbox" id="tog-badges" /><span class="toggle-slider"></span></label></div>
+            <div class="settings-row"><div><div class="settings-row-label">Show WhatsApp button</div><div class="settings-row-sub">Floating WhatsApp chat button</div></div><label class="toggle"><input type="checkbox" id="tog-wa" /><span class="toggle-slider"></span></label></div>
+            <div class="settings-row"><div><div class="settings-row-label">Show newsletter section</div><div class="settings-row-sub">Email subscription form on homepage</div></div><label class="toggle"><input type="checkbox" id="tog-nl" /><span class="toggle-slider"></span></label></div>
+            <button class="btn-admin" style="width:auto; padding:10px 24px; margin-top:1rem" onclick="saveAllSettings()">SAVE DISPLAY OPTIONS</button>
+          </div>
+        </div>
+        </div>
+
+        <div class="admin-tab" id="tab-account">
+          <div class="admin-page-title">Account</div>
+          <div class="admin-page-sub">Manage your admin credentials</div>
+          <div class="settings-section">
+            <h3>Change password</h3>
+            <div class="admin-form-grid" style="max-width:500px; display:block">
+              <div class="fg"><label>Current Password</label><input type="password" id="pw-current" /></div>
+              <div class="fg"><label>New Password</label><input type="password" id="pw-new" /></div>
+              <div class="fg"><label>Confirm New Password</label><input type="password" id="pw-confirm" /></div>
+              <div id="pw-msg" style="font-size:12px; margin-bottom:10px"></div>
+              <button class="btn-admin" style="width:auto; padding:10px 24px" onclick="changePassword()">Update Password</button>
+            </div>
+          </div>
+          <div class="settings-section">
+            <h3>Change username</h3>
+            <div class="admin-form-grid" style="max-width:500px; display:block">
+              <div class="fg"><label>New Username</label><input type="text" id="un-new" placeholder="admin" /></div>
+              <div class="fg"><label>Current Password (to confirm)</label><input type="password" id="un-pw" /></div>
+              <div id="un-msg" style="font-size:12px; margin-bottom:10px"></div>
+              <button class="btn-admin" style="width:auto; padding:10px 24px" onclick="changeUsername()">Update Username</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALS -->
+  <div class="modal-overlay" id="prod-modal"><div class="modal">
+    <div class="modal-head"><h3 id="prod-modal-title">Product</h3><button onclick="closeModal('prod-modal')">✕</button></div>
+    <div class="modal-body"><input type="hidden" id="pm-id" /><div class="admin-form-grid"><div class="admin-fg"><label>Brand</label><input type="text" id="pm-brand" /></div><div class="admin-fg"><label>Name</label><input type="text" id="pm-name" /></div><div class="admin-fg"><label>Sale Price</label><input type="number" id="pm-sale" /></div><div class="admin-fg"><label>Original Price</label><input type="number" id="pm-orig" /></div><div class="admin-fg"><label>Category</label><select id="pm-cat"><option value="coach">Coach</option><option value="channel">Channel</option><option value="dior">Dior</option><option value="gucci">Gucci</option><option value="goyard">Goyard</option><option value="other">Other</option></select></div><div class="admin-fg"><label>Type</label><select id="pm-type"><option value="shoulder">Shoulder</option><option value="tote">Tote</option><option value="crossbody">Cross body</option><option value="bucket">Bucket</option><option value="cardcase">Card case</option><option value="cosmetic">Cosmetic</option><option value="gift">Gift</option><option value="tonca">Tonca edition</option></select></div><div class="admin-fg admin-fg-full"><label>Image URL</label><input type="text" id="pm-img" /></div><div class="admin-fg admin-fg-full"><label>Description</label><textarea id="pm-desc"></textarea></div><div class="admin-fg"><label>Status</label><select id="pm-status"><option value="active">Active</option><option value="inactive">Inactive</option></select></div></div></div>
+    <div class="modal-foot"><button class="btn-sm" onclick="closeModal('prod-modal')">Cancel</button><button class="btn-admin" style="width:auto; padding:8px 20px" onclick="saveProduct()">Save Product</button></div>
+  </div></div>
+
+  <div class="modal-overlay" id="camp-modal"><div class="modal">
+    <div class="modal-head"><h3 id="camp-modal-title">Campaign</h3><button onclick="closeModal('camp-modal')">✕</button></div>
+    <div class="modal-body"><input type="hidden" id="cm-id" /><div class="admin-form-grid"><div class="admin-fg admin-fg-full"><label>Campaign Name</label><input type="text" id="cm-name" /></div><div class="admin-fg admin-fg-full"><label>Banner Tag</label><input type="text" id="cm-tag" /></div><div class="admin-fg admin-fg-full"><label>Banner Color</label><input type="color" id="cm-color" value="#b8975a" style="height:50px" /></div><div class="admin-fg admin-fg-full"><label>Applies To</label><select id="cm-scope"><option value="all">All Products</option><option value="coach">Coach only</option><option value="channel">Channel only</option><option value="dior">Dior only</option><option value="gucci">Gucci only</option><option value="goyard">Goyard only</option></select></div><div class="admin-fg"><label>Discount (%)</label><input type="number" id="cm-disc" /></div><div class="admin-fg"><label>Status</label><select id="cm-status"><option value="active">Active</option><option value="inactive">Inactive</option></select></div></div></div>
+    <div class="modal-foot"><button class="btn-sm" onclick="closeModal('camp-modal')">Cancel</button><button class="btn-admin" style="width:auto; padding:8px 20px" onclick="saveCampaign()">Save Campaign</button></div>
+  </div></div>
+
+  <div id="toast"></div>
+
+  <script>
+    const DEFAULT_PRODUCTS = [
+      { id: 1, brand: 'Channel', name: 'Pearl flap bag — Black', sale: 22999, orig: 29999, cat: 'channel', type: 'shoulder', status: 'active', desc: 'An iconic structured flap bag featuring lustrous pearl embellishments on the chain strap. Crafted in premium quilted leather with a secure turn-lock closure.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsApp_Image_2026-04-01_at_12.59.34_AM.jpg?v=1775079943&width=800'] },
+      { id: 2, brand: 'Channel', name: 'Pearl flap bag — Golden', sale: 22999, orig: 29999, cat: 'channel', type: 'shoulder', status: 'active', desc: 'The golden variant of the iconic Channel pearl flap bag. Features luminous gold-toned hardware and a pearl-embellished chain strap.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsApp_Image_2026-04-01_at_12.59.35_AM.jpg?v=1775079949&width=800'] },
+      { id: 3, brand: 'Christian Dior', name: 'Lady Dior bag', sale: 14000, orig: 18000, cat: 'dior', type: 'shoulder', status: 'active', desc: 'A timeless piece from Christian Dior featuring signature cannage stitching and iconic Dior charms.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsAppImage2026-03-27at1.52.52AM.jpg?v=1775060420&width=800'] },
+      { id: 4, brand: 'Dior', name: 'Gift box set — Black', sale: 24999, orig: 32999, cat: 'dior', type: 'gift', status: 'active', desc: 'An exquisite Dior gift box set in classic black. Beautifully presented and perfect for gifting.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsAppImage2026-04-02at12.26.23AM.jpg?v=1775080373&width=800'] },
+      { id: 5, brand: 'Coach', name: 'Canvas North 32 — Brown', sale: 17999, orig: 21999, cat: 'coach', type: 'tote', status: 'active', desc: 'The Coach North 32 tote in signature canvas and brown leather trim. Spacious and versatile with iconic Coach hardware.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsApp_Image_2026-03-27_at_4.24.46_AM.jpg?v=1775063289&width=800'] },
+      { id: 6, brand: 'Coach', name: 'Canvas North 32 — Camel', sale: 16999, orig: 20999, cat: 'coach', type: 'tote', status: 'active', desc: 'Coach North 32 in warm camel-toned canvas with matching leather trim.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsAppImage2026-03-27at4.24.45AM.jpg?v=1775063774&width=800'] },
+      { id: 7, brand: 'Coach', name: 'Leather North 32 — Black', sale: 15999, orig: 19999, cat: 'coach', type: 'tote', status: 'active', desc: 'The Coach Leather North 32 in sleek black full-grain leather. A structured tote with polished silhouette.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsAppImage2026-03-27at4.24.44AM.jpg?v=1775063011&width=800'] },
+      { id: 8, brand: 'Coach', name: 'Leather North 32 — Brown', sale: 15999, orig: 19999, cat: 'coach', type: 'tote', status: 'active', desc: 'Coach Leather North 32 in rich warm brown full-grain leather with signature brass hardware.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsApp_Image_2026-03-27_at_4.24.47_AM.jpg?v=1775063195&width=800'] },
+      { id: 9, brand: 'Coach', name: 'Mollie — Beige', sale: 15800, orig: 20000, cat: 'coach', type: 'shoulder', status: 'active', desc: 'The Coach Mollie bucket bag in soft beige leather with drawstring closure and removable crossbody strap.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsAppImage2026-03-27at4.20.52AM.jpg?v=1775061950&width=800'] },
+      { id: 10, brand: 'Coach', name: 'Mollie — Black', sale: 14099, orig: 17999, cat: 'coach', type: 'shoulder', status: 'active', desc: 'Coach Mollie in classic black leather. Sleek modern bucket silhouette with drawstring closure.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsAppImage2026-03-27at4.13.24AM.jpg?v=1775062251&width=800'] },
+      { id: 11, brand: 'Coach', name: 'Mollie Canvas — Brown', sale: 16000, orig: 20000, cat: 'coach', type: 'tote', status: 'active', desc: 'The Coach Mollie in signature canvas with brown leather trim featuring the iconic Coach jacquard pattern.', imgs: ['https://bagzaar.shop/cdn/shop/files/Coach_tote_bag1.jpg?v=1775061149&width=800'] },
+      { id: 12, brand: 'Coach', name: 'Mollie Canvas — Pink', sale: 14999, orig: 18000, cat: 'coach', type: 'tote', status: 'active', desc: 'Coach Mollie in charming pink canvas with leather accents. A playful feminine take on the classic Coach pattern.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsAppImage2026-03-27at4.20.58AM.jpg?v=1775061548&width=800'] },
+      { id: 13, brand: 'Coach', name: 'Mollie Canvas — White', sale: 16000, orig: 20000, cat: 'coach', type: 'tote', status: 'active', desc: 'Coach Mollie in crisp white canvas with leather trim. A fresh clean look with removable strap.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsApp_Image_2026-03-27_at_4.20.54_AM_1.jpg?v=1775061281&width=800'] },
+      { id: 14, brand: 'Coach', name: 'Mollie Leather', sale: 13999, orig: 17000, cat: 'coach', type: 'shoulder', status: 'active', desc: 'The Coach Mollie in smooth pebble leather. Refined bucket silhouette with drawstring closure.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsAppImage2026-03-27at4.20.51AM.jpg?v=1775062096&width=800'] },
+      { id: 15, brand: 'Coach', name: 'Tabb 26 — Tan', sale: 14999, orig: 22999, cat: 'coach', type: 'crossbody', status: 'active', desc: 'The Coach Tabb 26 crossbody in warm tan leather with flap-over design and secure magnetic snap closure.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsAppImage2026-03-27at4.20.37AM.jpg?v=1775064179&width=800'] },
+      { id: 16, brand: 'Coach', name: 'Tabb 26 — Black', sale: 14999, orig: 22999, cat: 'coach', type: 'crossbody', status: 'active', desc: 'Coach Tabb 26 in sleek black leather. Compact structured crossbody with flap-over closure.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsApp_Image_2026-03-27_at_4.20.28_AM.jpg?v=1775064374&width=800'] },
+      { id: 17, brand: 'Coach', name: 'Tabb 26 — Brown', sale: 14999, orig: 22999, cat: 'coach', type: 'crossbody', status: 'active', desc: 'The Coach Tabb 26 crossbody in rich brown leather. Compact bag with flap closure and adjustable strap.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsAppImage2026-03-27at4.20.23AM.jpg?v=1775064514&width=800'] },
+      { id: 18, brand: 'Coach', name: 'Bucket — Floral', sale: 8499, orig: 12000, cat: 'coach', type: 'bucket', status: 'active', desc: 'A whimsical Coach bucket bag featuring a delicate floral print with drawstring closure.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsApp_Image_2026-03-27_at_1.53.35_AM.jpg?v=1774995750&width=800'] },
+      { id: 19, brand: 'Coach', name: 'Bucket — Kisses', sale: 8499, orig: 12000, cat: 'coach', type: 'bucket', status: 'active', desc: 'The Coach Kisses bucket bag with iconic XOXO print. Drawstring closure with removable crossbody strap.', imgs: ['https://bagzaar.shop/cdn/shop/files/COACHBUCKETBAG.jpg?v=1774994521&width=800'] },
+      { id: 20, brand: 'Coach', name: 'Zipper card case — Black', sale: 7999, orig: 12999, cat: 'coach', type: 'cardcase', status: 'active', desc: 'Coach quilted nappa leather zip card case in classic black with multiple card slots.', imgs: ['https://bagzaar.shop/cdn/shop/files/Coach_Black_Quilted_Nappa_Leather_Zip_Card_Case_Wallet.jpg?v=1775096615&width=800'] },
+      { id: 21, brand: 'Coach', name: 'Zipper card case — Brown', sale: 7999, orig: 12999, cat: 'coach', type: 'cardcase', status: 'active', desc: 'Coach zip card case in warm brown leather with zip-around closure and multiple card slots.', imgs: ['https://bagzaar.shop/cdn/shop/files/65399705-240E-4AFC-8A2A-3EF0FC71B494.jpg?v=1775415613&width=800'] },
+      { id: 22, brand: 'Coach', name: 'Zipper card case — Brown canvas', sale: 6999, orig: 12999, cat: 'coach', type: 'cardcase', status: 'active', desc: 'Coach zip card case in classic signature canvas with brown leather trim.', imgs: ['https://bagzaar.shop/cdn/shop/files/2180AB52-8753-4259-9BEF-562C0C83C51A.jpg?v=1775246824&width=800'] },
+      { id: 23, brand: 'Coach', name: 'Zipper card case — Cherry', sale: 7999, orig: 12999, cat: 'coach', type: 'cardcase', status: 'active', desc: 'Coach zip card case in vibrant cherry red with zip-around closure and gold hardware.', imgs: ['https://bagzaar.shop/cdn/shop/files/ChatGPTImageApr2_2026_08_06_20AM.png?v=1775099213&width=800'] },
+      { id: 24, brand: 'Coach', name: 'Zipper card case — Green', sale: 7999, orig: 12999, cat: 'coach', type: 'cardcase', status: 'active', desc: 'Coach zip card case in fresh emerald green leather with compact functional design.', imgs: ['https://bagzaar.shop/cdn/shop/files/B8F90F3C-76FC-47BA-8C15-C74B58528A2F.jpg?v=1775246579&width=800'] },
+      { id: 25, brand: 'Coach', name: 'Zipper card case — Pink', sale: 7999, orig: 12999, cat: 'coach', type: 'cardcase', status: 'active', desc: 'Coach zip card case in soft blush pink leather with delicate gold hardware.', imgs: ['https://bagzaar.shop/cdn/shop/files/F65973B9-04A8-4348-B6D7-8DD808FC08CD.jpg?v=1775247195&width=800'] },
+      { id: 26, brand: 'Gucci', name: 'Marmont super mini — Red', sale: 8499, orig: 12999, cat: 'gucci', type: 'crossbody', status: 'active', desc: 'The iconic Gucci Marmont super mini bag in bold red with signature GG logo hardware.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsAppImage2026-03-27at1.52.53AM.jpg?v=1775060420&width=800'] },
+      { id: 27, brand: 'Goyard', name: 'Tote bag — Black large with pouch', sale: 11000, orig: 22000, cat: 'goyard', type: 'tote', status: 'active', desc: 'The iconic Goyard open tote in classic black Goyardine canvas with matching interior pouch.', imgs: ['https://bagzaar.shop/cdn/shop/files/WhatsApp_Image_2026-03-27_at_1.53.47_AM.jpg?v=1775081194&width=800'] },
+      { id: 28, brand: 'JW Pei', name: 'Hana faux suede — Brown', sale: 21999, orig: 31999, cat: 'other', type: 'tote', status: 'active', desc: 'The JW Pei Hana bag in luxurious faux suede brown with structured silhouette and removable pouch.', imgs: ['https://bagzaar.shop/cdn/shop/files/JW_PEI_Nova_Shoulder_-_Olive_Green.jpg?v=1776559075&width=800'] },
+      { id: 29, brand: 'Zara', name: 'Potli bag', sale: 11000, orig: 20000, cat: 'other', type: 'shoulder', status: 'active', desc: 'A beautifully crafted Zara potli bag with intricate embellishment detail. Traditional drawstring style reimagined.', imgs: ['https://bagzaar.shop/cdn/shop/files/documenting_one_of_my_fav_outfit_for_this_summer.jpg?v=1776634406&width=800'] },
+    ];
+    const DEFAULT_CREDS = { username: 'admin', password: 'bagzaar2026' };
+    const DEFAULT_SETTINGS = { announce: 'Free delivery nationwide', wa: '923001234567', storeName: 'Bagzaar', tagline: 'Bags crafted for effortless elegance', autoHero: true, autoInterval: '86400000', showBadges: true, showWa: true, showNl: true };
+
+    let products = JSON.parse(localStorage.getItem('bz_products')) || DEFAULT_PRODUCTS;
+    let creds = JSON.parse(localStorage.getItem('bz_creds')) || DEFAULT_CREDS;
+    let settings = JSON.parse(localStorage.getItem('bz_settings')) || DEFAULT_SETTINGS;
+    let campaigns = JSON.parse(localStorage.getItem('bz_campaigns')) || [];
+
+    function changePassword() {
+      const cur = document.getElementById('pw-current').value;
+      const nw = document.getElementById('pw-new').value;
+      const cf = document.getElementById('pw-confirm').value;
+      const msg = document.getElementById('pw-msg');
+      if (cur !== creds.password) { msg.style.color='red'; msg.textContent='Incorrect current password'; return; }
+      if (nw !== cf) { msg.style.color='red'; msg.textContent='New passwords do not match'; return; }
+      creds.password = nw;
+      localStorage.setItem('bz_creds', JSON.stringify(creds));
+      msg.style.color='green'; msg.textContent='Password updated!';
+    }
+
+    function changeUsername() {
+      const nw = document.getElementById('un-new').value.trim();
+      const pw = document.getElementById('un-pw').value;
+      const msg = document.getElementById('un-msg');
+      if (pw !== creds.password) { msg.style.color='red'; msg.textContent='Incorrect password'; return; }
+      if (!nw) { msg.style.color='red'; msg.textContent='Username cannot be empty'; return; }
+      creds.username = nw;
+      localStorage.setItem('bz_creds', JSON.stringify(creds));
+      msg.style.color='green'; msg.textContent='Username updated!';
+      document.getElementById('admin-greeting').textContent = 'Welcome, ' + nw;
+    }
+
+    function doLogin() {
+      const u = document.getElementById('login-user').value;
+      const p = document.getElementById('login-pass').value;
+      if (u === creds.username && p === creds.password) {
+        localStorage.setItem('bz_auth', '1');
+        checkAuth();
+      } else { document.getElementById('login-err').style.display = 'block'; }
+    }
+    function adminLogout() { localStorage.removeItem('bz_auth'); location.reload(); }
+    function checkAuth() {
+      if (localStorage.getItem('bz_auth') === '1') {
+        document.getElementById('view-admin-login').style.display = 'none';
+        document.getElementById('view-admin').style.display = 'block';
+        renderDashboard();
+      }
+    }
+
+    function showAdminTab(name, el) {
+      document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.admin-nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      if (el) el.classList.add('active');
+      if (name === 'products') renderProducts();
+      if (name === 'campaigns') renderCampaigns();
+      if (name === 'settings') loadSettings();
+      if (name === 'dashboard') renderDashboard();
+    }
+
+    function renderDashboard() {
+      const tbody = document.getElementById('dash-recent');
+      tbody.innerHTML = products.slice(-5).reverse().map(p => `<tr><td><img src="${p.imgs[0]}"/></td><td>${p.name}</td><td>${p.brand}</td><td>Rs. ${p.sale}</td><td>${Math.round((p.orig-p.sale)/p.orig*100)}%</td></tr>`).join('');
+      document.getElementById('stat-total').textContent = products.length;
+    }
+
+    function renderProducts() {
+      const tbody = document.getElementById('admin-prod-table');
+      tbody.innerHTML = products.map(p => {
+        const disc = p.orig > 0 ? Math.round((p.orig - p.sale) / p.orig * 100) : 0;
+        return `<tr>
+          <td><img src="${p.imgs[0]}"/></td>
+          <td style="font-weight:500">${p.name}</td>
+          <td>${p.brand}</td>
+          <td>${p.cat}</td>
+          <td>Rs. ${p.sale.toLocaleString()}</td>
+          <td>Rs. ${p.orig.toLocaleString()}</td>
+          <td><span style="display:inline-block; padding:2px 8px; border-radius:50px; font-size:9px; background:${p.status==='active'?'#e8f5e9':'#eee'}; color:${p.status==='active'?'#2e7d32':'#888'}">${p.status.toUpperCase()}</span></td>
+          <td>
+            <button class="btn-sm" onclick="editProduct(${p.id})">Edit</button>
+            <button class="btn-sm" style="color:#c0392b" onclick="deleteProduct(${p.id})">Delete</button>
+          </td>
+        </tr>`;
+      }).join('');
+      document.getElementById('prod-table-count').textContent = products.length + ' products';
+    }
+
+    function openProductModal() {
+      document.getElementById('pm-id').value = '';
+      document.getElementById('pm-brand').value = '';
+      document.getElementById('pm-name').value = '';
+      document.getElementById('pm-sale').value = '';
+      document.getElementById('pm-orig').value = '';
+      document.getElementById('pm-cat').value = 'coach';
+      document.getElementById('pm-type').value = 'shoulder';
+      document.getElementById('pm-img').value = '';
+      document.getElementById('pm-desc').value = '';
+      document.getElementById('pm-status').value = 'active';
+      document.getElementById('prod-modal-title').textContent = 'Add Product';
+      document.getElementById('prod-modal').classList.add('open');
+    }
+
+    function editProduct(id) {
+      const p = products.find(x => x.id === id);
+      if(!p) return;
+      document.getElementById('pm-id').value = p.id;
+      document.getElementById('pm-brand').value = p.brand;
+      document.getElementById('pm-name').value = p.name;
+      document.getElementById('pm-sale').value = p.sale;
+      document.getElementById('pm-orig').value = p.orig;
+      document.getElementById('pm-cat').value = p.cat;
+      document.getElementById('pm-type').value = p.type;
+      document.getElementById('pm-img').value = p.imgs[0];
+      document.getElementById('pm-desc').value = p.desc || '';
+      document.getElementById('pm-status').value = p.status;
+      document.getElementById('prod-modal-title').textContent = 'Edit Product';
+      document.getElementById('prod-modal').classList.add('open');
+    }
+
+    function deleteProduct(id) {
+      if (confirm('Are you sure you want to delete this product?')) {
+        products = products.filter(p => p.id !== id);
+        localStorage.setItem('bz_products', JSON.stringify(products));
+        renderProducts();
+        showToast('Product deleted');
+      }
+    }
+    function saveProduct() {
+      const id = document.getElementById('pm-id').value;
+      const newP = { id: id?parseInt(id):Date.now(), brand:document.getElementById('pm-brand').value, name:document.getElementById('pm-name').value, sale:parseInt(document.getElementById('pm-sale').value), orig:parseInt(document.getElementById('pm-orig').value), cat:document.getElementById('pm-cat').value, type:document.getElementById('pm-type').value, imgs:[document.getElementById('pm-img').value], desc:document.getElementById('pm-desc').value, status:document.getElementById('pm-status').value };
+      if (id) products = products.map(p => p.id === newP.id ? newP : p); else products.push(newP);
+      localStorage.setItem('bz_products', JSON.stringify(products));
+      closeModal('prod-modal'); renderProducts(); showToast('Saved');
+    }
+
+    function renderCampaigns() {
+      const list = document.getElementById('camp-list');
+      list.innerHTML = campaigns.map(c => `
+        <div class="camp-card">
+          <div class="camp-info">
+            <div style="font-weight:600; font-size:16px; margin-bottom:4px">${c.name || 'Untitled Campaign'}</div>
+            <div style="font-size:12px; color:var(--muted)">
+              Tag: <span style="color:${c.color || '#b8975a'}; font-weight:600">${c.tag || 'None'}</span> · 
+              Discount: <strong>${c.discount || 0}%</strong> · 
+              Scope: <strong>${(c.scope || 'all').toUpperCase()}</strong> · 
+              <span style="display:inline-block; padding:2px 8px; border-radius:50px; font-size:9px; background:${c.status==='active'?'#f8d7da':'#eee'}; color:${c.status==='active'?'#721c24':'#888'}">${c.status==='active'?'ACTIVE':'INACTIVE'}</span>
+            </div>
+          </div>
+          <div class="camp-actions">
+            <button class="btn-sm" onclick="toggleCamp(${c.id})">${c.status==='active'?'Deactivate':'Activate'}</button>
+            <button class="btn-sm" onclick="editCamp(${c.id})">Edit</button>
+            <button class="btn-sm" style="color:#c0392b" onclick="deleteCamp(${c.id})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('announce-text').value = settings.announce || '';
+    }
+
+    function openCampModal() { 
+      // Reset fields for a NEW campaign
+      document.getElementById('cm-id').value = '';
+      document.getElementById('cm-name').value = '';
+      document.getElementById('cm-tag').value = '';
+      document.getElementById('cm-color').value = '#b8975a';
+      document.getElementById('cm-scope').value = 'all';
+      document.getElementById('cm-disc').value = '0';
+      document.getElementById('cm-status').value = 'active';
+      document.getElementById('camp-modal-title').textContent = 'New Campaign';
+      document.getElementById('camp-modal').classList.add('open'); 
+    }
+
+    function editCamp(id) {
+      const c = campaigns.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('cm-id').value = c.id;
+      document.getElementById('cm-name').value = c.name;
+      document.getElementById('cm-tag').value = c.tag;
+      document.getElementById('cm-color').value = c.color;
+      document.getElementById('cm-scope').value = c.scope;
+      document.getElementById('cm-disc').value = c.discount;
+      document.getElementById('cm-status').value = c.status;
+      document.getElementById('camp-modal-title').textContent = 'Edit Campaign';
+      document.getElementById('camp-modal').classList.add('open'); 
+    }
+
+    function toggleCamp(id) {
+      campaigns = campaigns.map(c => c.id === id ? {...c, status: c.status==='active'?'inactive':'active'} : c);
+      localStorage.setItem('bz_campaigns', JSON.stringify(campaigns));
+      renderCampaigns();
+      showToast('Campaign status updated');
+    }
+    function deleteCamp(id) { campaigns = campaigns.filter(c=>c.id!==id); localStorage.setItem('bz_campaigns', JSON.stringify(campaigns)); renderCampaigns(); }
+    function saveAnnounce() { settings.announce = document.getElementById('announce-text').value; localStorage.setItem('bz_settings', JSON.stringify(settings)); showToast('Saved'); }
+
+    function loadSettings() {
+      const heroSelect = document.getElementById('set-hero-prod');
+      heroSelect.innerHTML = '<option value="">-- No manual choice (Auto) --</option>' + 
+        products.map(p => `<option value="${p.id}">${p.brand} - ${p.name}</option>`).join('');
+      
+      document.getElementById('set-storename').value = settings.storeName || '';
+      document.getElementById('set-wa').value = settings.wa || '';
+      document.getElementById('set-email').value = settings.email || '';
+      document.getElementById('set-ig').value = settings.ig || '';
+      document.getElementById('set-tagline').value = settings.tagline || '';
+      document.getElementById('set-hero-prod').value = settings.heroProdId || '';
+      document.getElementById('set-auto-hero').checked = settings.autoHero !== false;
+      document.getElementById('set-auto-interval').value = settings.autoInterval || '86400000';
+      document.getElementById('tog-badges').checked = settings.showBadges !== false;
+      document.getElementById('tog-wa').checked = settings.showWa !== false;
+      document.getElementById('tog-nl').checked = settings.showNl !== false;
+    }
+    function saveAllSettings() {
+      settings.storeName = document.getElementById('set-storename').value;
+      settings.wa = document.getElementById('set-wa').value;
+      settings.email = document.getElementById('set-email').value;
+      settings.ig = document.getElementById('set-ig').value;
+      settings.tagline = document.getElementById('set-tagline').value;
+      settings.heroProdId = document.getElementById('set-hero-prod').value;
+      settings.autoHero = document.getElementById('set-auto-hero').checked;
+      settings.autoInterval = document.getElementById('set-auto-interval').value;
+      settings.showBadges = document.getElementById('tog-badges').checked;
+      settings.showWa = document.getElementById('tog-wa').checked;
+      settings.showNl = document.getElementById('tog-nl').checked;
+      localStorage.setItem('bz_settings', JSON.stringify(settings)); 
+      showToast('Settings Saved');
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function showToast(m) { const t = document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2000); }
+    checkAuth();
+  </script>
+</body>
+</html>
